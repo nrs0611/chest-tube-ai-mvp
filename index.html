@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智護胸管，臨危不亂</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Microsoft JhengHei", sans-serif;
+  background: #eef3f8;
+  color: #18354d;
+}
+header {
+  background: #153c60;
+  color: white;
+  padding: 32px 20px;
+  text-align: center;
+}
+header h1 {
+  font-size: 36px;
+  margin: 0 0 12px;
+}
+main {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+nav button {
+  flex: 1;
+  min-width: 120px;
+}
+.panel {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #153c6015;
+}
+h2 { color: #153c60; }
+label {
+  display: block;
+  margin-top: 18px;
+  font-weight: bold;
+}
+input, textarea {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 16px;
+  border: 1px solid #aebfce;
+  border-radius: 6px;
+  font: inherit;
+}
+button {
+  background: #21649a;
+  color: white;
+  border: 0;
+  padding: 14px 22px;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+button:hover { background: #153c60; }
+.start {
+  width: 100%;
+  background: #16806b;
+  font-size: 20px;
+}
+.notice {
+  background: #eaf2fa;
+  padding: 16px;
+  border-radius: 8px;
+  line-height: 1.8;
+}
+footer {
+  text-align: center;
+  color: #657789;
+  padding: 25px;
+}
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>智護胸管，臨危不亂</h1>
+  <p>AI虛擬病人互動式胸管危機處置模擬訓練平台</p>
+  <p>護理部｜智慧護理創新教學</p>
+</header>
+
+<main>
+<nav>
+  <button onclick="showPage('home')">學員首頁</button>
+  <button onclick="showPage('practice')">互動演練</button>
+  <button onclick="showPage('records')">學習歷程</button>
+  <button onclick="showPage('teacher')">教師管理</button>
+</nav>
+
+<section id="home" class="panel">
+  <h2>學員登入</h2>
+  <div class="notice">
+    歡迎進入胸管危機處置模擬訓練平台。<br>
+    本平台規劃三種臨床危機情境，每次隨機抽取兩種進行演練。
+  </div>
+
+  <label for="student">學員代號（測試用）</label>
+  <input id="student" placeholder="例如：TEST001">
+
+  <label for="unit">單位（測試用）</label>
+  <input id="unit" placeholder="例如：測試病房">
+
+  <button class="start" onclick="startPractice()">
+    開始演練
+  </button>
+</section>
+
+<section id="practice" class="panel" hidden>
+  <h2>AI虛擬病人互動演練</h2>
+  <p id="studentInfo"></p>
+  <div class="notice">
+    目前為介面測試版本。<br>
+    AI虛擬病人與臨床情境功能將於下一階段建置。
+  </div>
+  <label for="answer">請輸入護理評估及處置</label>
+  <textarea id="answer" rows="5"
+    placeholder="請輸入模擬護理處置內容"></textarea>
+  <button onclick="sendAnswer()">送出處置</button>
+  <p id="feedback" role="status"></p>
+</section>
+
+<section id="records" class="panel" hidden>
+  <h2>學習歷程及成績紀錄</h2>
+  <div class="notice">
+    規劃功能：<br>
+    1. 演練日期<br>
+    2. 情境演練紀錄<br>
+    3. 歷次成績<br>
+    4. 個別化學習回饋<br><br>
+    目前尚未連接雲端資料庫。
+  </div>
+</section>
+
+<section id="teacher" class="panel" hidden>
+  <h2>教師管理</h2>
+  <div class="notice">
+    規劃功能：<br>
+    1. 學員資料管理<br>
+    2. 學員成績查詢<br>
+    3. 常見錯誤分析<br>
+    4. 學習成效統計<br>
+    5. 成績報表匯出<br><br>
+    目前僅為介面展示，尚未建立教師登入及權限管理。
+  </div>
+</section>
+</main>
+
+<footer>
+  護理部｜智慧護理創新教學計畫<br>
+  系統建置測試版・僅供模擬教學
+</footer>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll(".panel").forEach(function(p) {
+    p.hidden = true;
+  });
+  document.getElementById(id).hidden = false;
+}
+
+function startPractice() {
+  const student = document.getElementById("student").value.trim();
+  const unit = document.getElementById("unit").value.trim();
+
+  if (!student || !unit) {
+    alert("請輸入測試學員代號及單位");
+    return;
+  }
+
+  document.getElementById("studentInfo").textContent =
+    "學員：" + student + "｜單位：" + unit;
+
+  showPage("practice");
+}
+
+function sendAnswer() {
+  const answer = document.getElementById("answer").value.trim();
+
+  if (!answer) {
+    alert("請輸入護理處置內容");
+    return;
+  }
+
+  document.getElementById("feedback").textContent =
+    "輸入測試成功。目前尚未連接AI及評分系統，內容未儲存。";
+}
+</script>
+
+</body>
+</html>
