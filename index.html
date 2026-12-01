@@ -371,5 +371,243 @@ function showRecords(page){
  showPage(page);
 }
 </script>
+
+<script>
+// 第三版：形成性自動評量
+const rubrics = {
+ 1: [
+  ["辨識胸管完全滑脫及呼吸危機",15,/完全滑脫|完全脫落|張力性氣胸|呼吸危機/],
+  ["評估呼吸及生命徵象",15,/評估呼吸|生命徵象|呼吸音/],
+  ["給氧及持續監測",10,/給氧|氧氣|面罩/],
+  ["立即保護胸壁傷口",20,/覆蓋傷口|覆蓋胸壁|凡士林紗布|無菌敷料/],
+  ["避免自行重新置入胸管",20,/不可塞回|不塞回|不可重新置入|不重新置入|不可推回/],
+  ["啟動緊急團隊支援",10,/急救車|呼叫同事|急救團隊/],
+  ["醫師通報及ISBAR",10,/ISBAR|通報醫師|聯絡醫師/]
+ ],
+ 2: [
+  ["辨識部分滑脫及側孔外露",15,/部分滑脫|側孔外露|側孔暴露/],
+  ["評估呼吸及生命徵象",15,/評估呼吸|生命徵象|呼吸音/],
+  ["給氧及持續監測",10,/給氧|氧氣|面罩/],
+  ["無菌敷料保護及固定",20,/無菌敷料|無菌紗布/],
+  ["避免將外露導管推回",20,/不可推回|不推回|不可往內推|不往內推|不可塞回/],
+  ["呼叫團隊支援",10,/呼叫同事|團隊支援|請同事/],
+  ["通報醫師評估拔除或重置",10,/ISBAR|通報醫師|聯絡醫師/]
+ ],
+ 3: [
+  ["辨識活動性出血及休克",15,/失血性休克|活動性出血|大量出血/],
+  ["評估生命徵象及引流量",15,/生命徵象|引流量|末梢循環/],
+  ["給氧及持續監測",10,/給氧|氧氣|面罩/],
+  ["建立靜脈輸液及復甦準備",20,/靜脈|輸液|大口徑|第二條/],
+  ["緊急輸血及止血準備",20,/輸血|備血|止血|交叉試驗/],
+  ["呼叫團隊支援",10,/呼叫同事|團隊支援|急救車/],
+  ["緊急醫師通報",10,/ISBAR|通報醫師|聯絡醫師/]
+ ]
+};
+
+function assessCase(c, entries){
+ const matched=[];
+ const missing=[];
+ const warnings=[];
+ let score=0;
+
+ const unsafe=/塞回|推回|往內推|重新置入|重新插入/;
+ const negative=/不可|不能|禁止|避免|不要|不應|不推|不塞|不重新|不往/;
+
+ entries.forEach(t=>{
+  if(c.id!==3 && unsafe.test(t) && !negative.test(t)){
+   warnings.push("疑似自行將胸管推回或重新置入，須由教師確認。");
+  }
+  if(/夾管|夾緊|血管鉗|三面固定|抬高下肢|全速滴注/.test(t)){
+   warnings.push("此項處置須依病況及院內規範由教師審核。");
+  }
+ });
+
+ rubrics[c.id].forEach(([label,points,pattern])=>{
+  const found=entries.some(t=>{
+   if(!pattern.test(t))return false;
+   if(/避免將|避免自行/.test(label))return true;
+   return !/不給氧|未給氧|不通報|不評估|不輸血|不呼叫|不要給氧/.test(t);
+  });
+
+  if(found){
+   score+=points;
+   matched.push(label+"（"+points+"分）");
+  }else{
+   missing.push(label+"（"+points+"分）");
+  }
+ });
+
+ return {
+  score,
+  matched,
+  missing,
+  warnings:[...new Set(warnings)]
+ };
+}
+
+function appendText(parent,tag,text){
+ const node=document.createElement(tag);
+ node.textContent=text;
+ parent.appendChild(node);
+ return node;
+}
+
+function appendItems(parent,title,items){
+ appendText(parent,"h4",title);
+ if(!items.length){
+  appendText(parent,"p","無");
+  return;
+ }
+ const list=document.createElement("ul");
+ items.forEach(t=>appendText(list,"li",t));
+ parent.appendChild(list);
+}
+
+let sessionNumber=0;
+
+const originalStart=startPractice;
+startPractice=function(){
+ const previous=selected;
+ originalStart();
+ if(selected!==previous)sessionNumber++;
+};
+
+nextCase=function(){
+ if(!active)return;
+
+ if(actions.length===0){
+  alert("請先輸入至少一項評估或處置");
+  return;
+ }
+
+ if(!confirm("確定完成本情境？"))return;
+
+ const c=selected[current];
+ const result=assessCase(c,actions);
+
+ records.push({
+  student,
+  unit,
+  session:sessionNumber,
+  date:new Date().toLocaleString("zh-TW"),
+  title:c.title,
+  actions:[...actions],
+  result
+ });
+
+ current++;
+
+ if(current<selected.length){
+  loadCase();
+ }else{
+  active=false;
+  alert("已完成兩個情境，請查看學習回饋。");
+  showRecords("records");
+ }
+};
+
+showRecords=function(page){
+ const target=el(
+  page==="teacher"?"teacherList":"recordList"
+ );
+
+ target.replaceChildren();
+
+ const section=el(page);
+ const notice=section.querySelector(".notice");
+
+ notice.textContent=
+ "第三版形成性評量測試。分數僅代表關鍵字命中情形，並非正式臨床能力認證。紀錄僅暫存於本次網頁。";
+
+ if(page==="teacher"){
+  notice.textContent+=
+  "目前無教師登入權限，僅供虛構資料展示。";
+ }
+
+ if(!records.length){
+  appendText(target,"p","目前尚無演練紀錄。");
+  showPage(page);
+  return;
+ }
+
+ const groups=new Map();
+
+ records.forEach(r=>{
+  if(!groups.has(r.session)){
+   groups.set(r.session,[]);
+  }
+  groups.get(r.session).push(r);
+ });
+
+ groups.forEach(group=>{
+  const summary=document.createElement("div");
+  summary.className="notice";
+
+  appendText(summary,"h3",
+   group[0].student+"｜"+group[0].unit);
+
+  if(group.length===2){
+   const average=group.reduce(
+    (sum,r)=>sum+r.result.score,0
+   )/2;
+
+   appendText(summary,"h2",
+    "初步平均成績："+average+" 分");
+  }else{
+   appendText(summary,"p",
+    "尚未完成兩個情境");
+  }
+
+  target.appendChild(summary);
+
+  group.forEach(r=>{
+   const item=document.createElement("div");
+   item.className="notice";
+
+   appendText(item,"h3",r.title);
+   appendText(item,"p",r.date);
+
+   appendText(item,"h2",
+    "初步成績："+r.result.score+" / 100");
+
+   const progress=document.createElement("progress");
+   progress.max=100;
+   progress.value=r.result.score;
+   progress.style.width="100%";
+   item.appendChild(progress);
+
+   appendItems(item,
+    "已辨識的評分項目",
+    r.result.matched);
+
+   appendItems(item,
+    "尚未辨識的評分項目",
+    r.result.missing);
+
+   appendItems(item,
+    "疑似重大錯誤及待教師審核事項",
+    r.result.warnings);
+
+   appendItems(item,
+    "個別化學習建議",
+    r.result.missing.length
+    ? r.result.missing.map(t=>
+       "請複習並練習："+t)
+    : ["請由教師確認處置內容及先後順序。"]);
+
+   appendItems(item,
+    "學員原始處置紀錄",
+    r.actions);
+
+   target.appendChild(item);
+  });
+ });
+
+ showPage(page);
+};
+
+document.querySelector("footer").textContent=
+ "護理部｜智慧護理創新教學計畫｜第三版形成性評量測試";
+</script>
 </body>
 </html>
