@@ -3,204 +3,373 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>智護胸管，臨危不亂</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: "Microsoft JhengHei", sans-serif;
-  background: #eef3f8;
-  color: #18354d;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#eef3f8;
+ color:#18354d;
+ font-family:"Microsoft JhengHei",sans-serif;
+ line-height:1.7;
 }
-header {
-  background: #153c60;
-  color: white;
-  padding: 32px 20px;
-  text-align: center;
+header{
+ background:#153c60;
+ color:white;
+ text-align:center;
+ padding:25px;
 }
-header h1 {
-  font-size: 36px;
-  margin: 0 0 12px;
+h1{margin:0;font-size:34px}
+main{max-width:1050px;margin:24px auto;padding:15px}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+nav button{flex:1;min-width:120px}
+button{
+ background:#21649a;
+ color:white;
+ border:0;
+ border-radius:7px;
+ padding:13px 20px;
+ font:inherit;
+ cursor:pointer;
 }
-main {
-  max-width: 900px;
-  margin: 30px auto;
-  padding: 20px;
+button:hover{background:#153c60}
+button:disabled{opacity:.5;cursor:default}
+.green{background:#16806b}
+.full{width:100%}
+.panel{
+ background:white;
+ border-radius:12px;
+ padding:26px;
+ box-shadow:0 3px 14px #153c6015;
 }
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 20px;
+.notice{
+ background:#eaf2fa;
+ padding:16px;
+ border-radius:8px;
+ margin:12px 0;
 }
-nav button {
-  flex: 1;
-  min-width: 120px;
+label{display:block;font-weight:bold;margin-top:16px}
+input,textarea{
+ width:100%;
+ padding:12px;
+ margin:8px 0 16px;
+ border:1px solid #aebfce;
+ border-radius:6px;
+ font:inherit;
 }
-.panel {
-  background: white;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px #153c6015;
+.vitals{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:10px;
+ margin:15px 0;
 }
-h2 { color: #153c60; }
-label {
-  display: block;
-  margin-top: 18px;
-  font-weight: bold;
+.vital{
+ background:#172d3a;
+ color:white;
+ text-align:center;
+ border-radius:8px;
+ padding:14px 5px;
 }
-input, textarea {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0 16px;
-  border: 1px solid #aebfce;
-  border-radius: 6px;
-  font: inherit;
+.number{font-size:28px;color:#ff9393;font-weight:bold}
+#chat{
+ min-height:180px;
+ max-height:400px;
+ overflow:auto;
+ background:#f4f7fa;
+ padding:15px;
+ border-radius:8px;
 }
-button {
-  background: #21649a;
-  color: white;
-  border: 0;
-  padding: 14px 22px;
-  border-radius: 8px;
-  font: inherit;
-  cursor: pointer;
+.message{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ padding:12px;
+ margin:10px 0;
+ border-radius:8px;
 }
-button:hover { background: #153c60; }
-.start {
-  width: 100%;
-  background: #16806b;
-  font-size: 20px;
+.patient{background:#e0edf9}
+.student{background:#dff1e8;margin-left:30px}
+.system{background:#fff2d6}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+footer{text-align:center;padding:25px;color:#657789}
+[hidden]{display:none!important}
+@media(max-width:600px){
+ .vitals{grid-template-columns:repeat(2,1fr)}
+ h1{font-size:25px}
+ .panel{padding:16px}
 }
-.notice {
-  background: #eaf2fa;
-  padding: 16px;
-  border-radius: 8px;
-  line-height: 1.8;
-}
-footer {
-  text-align: center;
-  color: #657789;
-  padding: 25px;
-}
-[hidden] { display: none !important; }
 </style>
 </head>
 <body>
-
 <header>
-  <h1>智護胸管，臨危不亂</h1>
-  <p>AI虛擬病人互動式胸管危機處置模擬訓練平台</p>
-  <p>護理部｜智慧護理創新教學</p>
+<h1>智護胸管，臨危不亂</h1>
+<p>AI虛擬病人互動式胸管危機處置模擬訓練平台</p>
+<p>護理部｜智慧護理創新教學</p>
 </header>
 
 <main>
 <nav>
-  <button onclick="showPage('home')">學員首頁</button>
-  <button onclick="showPage('practice')">互動演練</button>
-  <button onclick="showPage('records')">學習歷程</button>
-  <button onclick="showPage('teacher')">教師管理</button>
+<button onclick="showPage('home')">學員首頁</button>
+<button onclick="showPage('practice')">互動演練</button>
+<button onclick="showRecords('records')">學習歷程</button>
+<button onclick="showRecords('teacher')">教師管理</button>
 </nav>
 
 <section id="home" class="panel">
-  <h2>學員登入</h2>
-  <div class="notice">
-    歡迎進入胸管危機處置模擬訓練平台。<br>
-    本平台規劃三種臨床危機情境，每次隨機抽取兩種進行演練。
-  </div>
-
-  <label for="student">學員代號（測試用）</label>
-  <input id="student" placeholder="例如：TEST001">
-
-  <label for="unit">單位（測試用）</label>
-  <input id="unit" placeholder="例如：測試病房">
-
-  <button class="start" onclick="startPractice()">
-    開始演練
-  </button>
+<h2>學員登入</h2>
+<div class="notice">
+歡迎進入胸管危機處置模擬訓練平台。<br>
+每次從三種臨床危機情境中隨機抽取兩種。<br>
+目前為規則式模擬測試版，請勿輸入真實個資。
+</div>
+<label>學員代號（測試用）</label>
+<input id="student" placeholder="例如：TEST001">
+<label>單位（測試用）</label>
+<input id="unit" placeholder="例如：測試病房">
+<button class="green full" onclick="startPractice()">開始演練</button>
 </section>
 
 <section id="practice" class="panel" hidden>
-  <h2>AI虛擬病人互動演練</h2>
-  <p id="studentInfo"></p>
-  <div class="notice">
-    目前為介面測試版本。<br>
-    AI虛擬病人與臨床情境功能將於下一階段建置。
-  </div>
-  <label for="answer">請輸入護理評估及處置</label>
-  <textarea id="answer" rows="5"
-    placeholder="請輸入模擬護理處置內容"></textarea>
-  <button onclick="sendAnswer()">送出處置</button>
-  <p id="feedback" role="status"></p>
+<h2>虛擬病人互動演練</h2>
+<p id="studentInfo"></p>
+<h3 id="progress"></h3>
+<div id="caseInfo" class="notice"></div>
+
+<div class="vitals">
+<div class="vital">心跳 HR<div class="number" id="hr">--</div>次/分</div>
+<div class="vital">血壓 BP<div class="number" id="bp">--</div>mmHg</div>
+<div class="vital">呼吸 RR<div class="number" id="rr">--</div>次/分</div>
+<div class="vital">血氧 SpO₂<div class="number" id="spo">--</div></div>
+</div>
+
+<h3>病人互動紀錄</h3>
+<div id="chat" aria-live="polite"></div>
+<label>請輸入護理評估、詢問及處置</label>
+<textarea id="answer" rows="4"
+placeholder="請輸入你的評估或護理處置"></textarea>
+<button id="send" onclick="sendAnswer()">送出處置</button>
+<button id="next" class="green" onclick="nextCase()">完成本情境</button>
 </section>
 
 <section id="records" class="panel" hidden>
-  <h2>學習歷程及成績紀錄</h2>
-  <div class="notice">
-    規劃功能：<br>
-    1. 演練日期<br>
-    2. 情境演練紀錄<br>
-    3. 歷次成績<br>
-    4. 個別化學習回饋<br><br>
-    目前尚未連接雲端資料庫。
-  </div>
+<h2>學習歷程及成績紀錄</h2>
+<div class="notice">
+目前僅保留本次網頁開啟期間的測試紀錄。
+重新整理或關閉網頁後即會消失。
+正式成績評量尚未啟用。
+</div>
+<div id="recordList"></div>
 </section>
 
 <section id="teacher" class="panel" hidden>
-  <h2>教師管理</h2>
-  <div class="notice">
-    規劃功能：<br>
-    1. 學員資料管理<br>
-    2. 學員成績查詢<br>
-    3. 常見錯誤分析<br>
-    4. 學習成效統計<br>
-    5. 成績報表匯出<br><br>
-    目前僅為介面展示，尚未建立教師登入及權限管理。
-  </div>
+<h2>教師管理介面</h2>
+<div class="notice">
+目前為教師端展示版本，尚未建立教師身分驗證、
+跨電腦資料庫及正式評分功能。
+</div>
+<div id="teacherList"></div>
 </section>
 </main>
 
 <footer>
-  護理部｜智慧護理創新教學計畫<br>
-  系統建置測試版・僅供模擬教學
+護理部｜智慧護理創新教學計畫<br>
+第二版・規則式模擬測試・僅供教學
 </footer>
 
 <script>
-function showPage(id) {
-  document.querySelectorAll(".panel").forEach(function(p) {
-    p.hidden = true;
+const cases = [
+{
+ id:1,
+ title:"胸管完全滑脫",
+ background:"305床陳先生，55歲，因車禍導致右側外傷性氣胸，留置20Fr胸管第3天，連接單腔式引流瓶。",
+ opening:"護理師！快來幫我！我突然好喘，快不能呼吸了！",
+ hr:125,bp:"90/58",rr:32,spo:"84%",
+ findings:"胸管已完全滑脫至地面，胸壁傷口有吸吮聲，右側呼吸音消失，氣管疑似向左偏移。",
+ reply:"我剛才想下床拿水，不小心拉到管子，現在胸口好不舒服。"
+},
+{
+ id:2,
+ title:"胸管部分滑脫",
+ background:"308床周先生，35歲，自發性氣胸，留置右側8Fr Pigtail引流管。",
+ opening:"護理師，我的胸口越來越悶，吸氣的時候好痛！",
+ hr:110,bp:"128/74",rr:26,spo:"90%",
+ findings:"引流管向外滑出約5至8公分，側孔暴露於皮膚外，傷口附近有嘶嘶聲。",
+ reply:"剛才家人幫我翻身換衣服，好像有拉到管子。"
+},
+{
+ id:3,
+ title:"活動性血胸與失血性休克",
+ background:"318床嚴先生，42歲，機車車禍造成右側肋骨骨折合併血胸，上午11點入住病房，留置28Fr胸管。目前下午6點。",
+ opening:"護理師，我好暈，全身沒力氣，心臟跳得好快……",
+ hr:132,bp:"88/50",rr:26,spo:"90%",
+ findings:"前一小時及目前一小時各引流200mL鮮紅色血液，共400mL。末梢冰冷，微血管充填時間超過3秒，意識略呈嗜睡。",
+ reply:"我覺得越來越沒有力氣，頭很暈，身體好冷。"
+}
+];
+
+let selected=[];
+let current=0;
+let student="";
+let unit="";
+let active=false;
+let actions=[];
+let records=[];
+
+function el(id){
+ return document.getElementById(id);
+}
+
+function showPage(id){
+ if(id==="practice"&&!active){
+  alert("請先從學員首頁開始演練");
+  return;
+ }
+ document.querySelectorAll(".panel").forEach(p=>p.hidden=true);
+ el(id).hidden=false;
+}
+
+function startPractice(){
+ const s=el("student").value.trim();
+ const u=el("unit").value.trim();
+
+ if(!s||!u){
+  alert("請輸入測試學員代號及單位");
+  return;
+ }
+
+ if(active&&!confirm("重新開始將放棄尚未完成的情境，確定嗎？")){
+  return;
+ }
+
+ student=s;
+ unit=u;
+ selected=[...cases];
+
+ for(let i=selected.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [selected[i],selected[j]]=[selected[j],selected[i]];
+ }
+
+ selected=selected.slice(0,2);
+ current=0;
+ active=true;
+ el("studentInfo").textContent="學員："+student+"｜單位："+unit;
+ loadCase();
+ showPage("practice");
+}
+
+function loadCase(){
+ const c=selected[current];
+ actions=[];
+ el("progress").textContent="情境 "+(current+1)+"／2";
+ el("caseInfo").textContent=c.background;
+ el("hr").textContent=c.hr;
+ el("bp").textContent=c.bp;
+ el("rr").textContent=c.rr;
+ el("spo").textContent=c.spo;
+ el("chat").replaceChildren();
+ el("answer").value="";
+ addMessage("虛擬病人",c.opening,"patient");
+}
+
+function addMessage(role,text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ div.textContent=role+"："+text;
+ el("chat").appendChild(div);
+ el("chat").scrollTop=el("chat").scrollHeight;
+}
+
+function sendAnswer(){
+ if(!active)return;
+ const text=el("answer").value.trim();
+ if(!text){
+  alert("請輸入評估或處置");
+  return;
+ }
+
+ const c=selected[current];
+ actions.push(text);
+ addMessage("學員",text,"student");
+ let reply=c.reply;
+
+ if(/評估|檢查|觀察|聽診|引流量|傷口|呼吸音|管路/.test(text)){
+  reply=c.findings;
+ }
+ else if(/醫師|醫生|ISBAR|急救|同事/.test(text)){
+  reply="已記錄團隊通報或支援需求，請繼續完成你的臨床評估與處置。";
+ }
+ else if(/氧氣|給氧|面罩/.test(text)){
+  reply="已記錄給氧處置。病人仍需持續評估，目前不自動判定生命徵象改善。";
+ }
+ else if(/敷料|紗布|固定|輸液|輸血|夾管|血管鉗/.test(text)){
+  reply="已記錄你的處置，請繼續評估病人狀況及後續照護需求。";
+ }
+
+ addMessage("模擬回應",reply,"patient");
+ el("answer").value="";
+}
+
+function nextCase(){
+ if(!active)return;
+ if(actions.length===0){
+  alert("請先輸入至少一項評估或處置");
+  return;
+ }
+ if(!confirm("確定完成本情境？"))return;
+
+ records.push({
+  student:student,
+  unit:unit,
+  date:new Date().toLocaleString("zh-TW"),
+  title:selected[current].title,
+  actions:[...actions]
+ });
+
+ current++;
+
+ if(current<selected.length){
+  loadCase();
+ }else{
+  active=false;
+  alert("已完成兩個情境！請查看學習歷程。");
+  showRecords("records");
+ }
+}
+
+function showRecords(page){
+ const target=el(page==="teacher"?"teacherList":"recordList");
+ target.replaceChildren();
+
+ if(records.length===0){
+  target.textContent="目前尚無演練紀錄。";
+ }else{
+  records.forEach(r=>{
+   const item=document.createElement("div");
+   item.className="notice";
+   const title=document.createElement("strong");
+   title.textContent=r.student+"｜"+r.title;
+   item.appendChild(title);
+
+   const info=document.createElement("p");
+   info.textContent=r.date+"｜"+r.unit+"｜成績：待教師評量";
+   item.appendChild(info);
+
+   const list=document.createElement("ol");
+   r.actions.forEach(a=>{
+    const li=document.createElement("li");
+    li.textContent=a;
+    list.appendChild(li);
+   });
+
+   item.appendChild(list);
+   target.appendChild(item);
   });
-  document.getElementById(id).hidden = false;
-}
+ }
 
-function startPractice() {
-  const student = document.getElementById("student").value.trim();
-  const unit = document.getElementById("unit").value.trim();
-
-  if (!student || !unit) {
-    alert("請輸入測試學員代號及單位");
-    return;
-  }
-
-  document.getElementById("studentInfo").textContent =
-    "學員：" + student + "｜單位：" + unit;
-
-  showPage("practice");
-}
-
-function sendAnswer() {
-  const answer = document.getElementById("answer").value.trim();
-
-  if (!answer) {
-    alert("請輸入護理處置內容");
-    return;
-  }
-
-  document.getElementById("feedback").textContent =
-    "輸入測試成功。目前尚未連接AI及評分系統，內容未儲存。";
+ showPage(page);
 }
 </script>
-
 </body>
 </html>
